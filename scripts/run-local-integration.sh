@@ -50,7 +50,7 @@ backup_database
 reset_database
 trap cleanup EXIT
 
-PF_GATEWAY_API_KEY="${PF_GATEWAY_API_KEY:-}" \
+PF_SVC_API_KEY="${PF_SVC_API_KEY:-}" \
   python3 "$SCRIPT_DIR/run-postman-integration.py" \
   --base-url "${PF_SVC_INCOME_BASE_URL:-http://localhost:8000}" \
   --defer-cleanup

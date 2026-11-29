@@ -29,8 +29,8 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--api-key-env",
-        default="PF_GATEWAY_API_KEY",
-        help="Optional gateway key environment variable; local direct services need none.",
+        default="PF_SVC_API_KEY",
+        help="Optional services key environment variable; local direct services need none.",
     )
     parser.add_argument(
         "--dry-run",

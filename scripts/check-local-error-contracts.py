@@ -16,9 +16,9 @@ from urllib.request import Request, urlopen
 def parse_args() -> argparse.Namespace:
     """Parse local error-contract checker arguments."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rates-url", default="http://localhost:8001")
+    parser.add_argument("--reference-url", default="http://localhost:8001")
     parser.add_argument("--income-url", default="http://localhost:8000")
-    parser.add_argument("--gateway-key-env", default="PF_GATEWAY_API_KEY")
+    parser.add_argument("--services-key-env", default="PF_SVC_API_KEY")
     parser.add_argument(
         "--allow-remote",
         action="store_true",
