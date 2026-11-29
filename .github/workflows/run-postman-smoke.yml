@@ -41,13 +41,12 @@ jobs:
           TARGET: ${{ inputs.environment }}
           PF_SVC_REFERENCE_URL: ${{ inputs.pf_svc_reference_url }}
           PF_SVC_INCOME_URL: ${{ inputs.pf_svc_income_url }}
-          PF_GATEWAY_API_KEY_LOCAL: ${{ secrets.PF_GATEWAY_API_KEY_LOCAL }}
           PF_GATEWAY_API_KEY_GCP: ${{ secrets.PF_GATEWAY_API_KEY_GCP }}
         run: |
           set -euo pipefail
           case "$TARGET" in
             local)
-              gateway_key="$PF_GATEWAY_API_KEY_LOCAL"
+              gateway_key=""
               template="pf-ecosystem.postman_environment.local.json"
               ;;
             gcp)
