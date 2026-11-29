@@ -105,7 +105,7 @@ jobs:
       - name: Materialize local Postman environment
         working-directory: postman
         run: |
-          jq '.values[] |= if .key == "pf-gateway-api-key" then .value = "" else . end' \
+          jq '.values[] |= if .key == "pf-svc-api-key" then .value = "" else . end' \
             pf-ecosystem.postman_environment.local.json \
             > "$RUNNER_TEMP/postman-local-environment.json"
 
