@@ -67,7 +67,7 @@ jobs:
             --arg gateway_key "$gateway_key" \
             '(.values[] | select(.key == "pf-svc-reference-url") | .value) = $rates_url
              | (.values[] | select(.key == "pf-svc-income-url") | .value) = $income_url
-             | (.values[] | select(.key == "pf-gateway-api-key") | .value) = $gateway_key' \
+             | (.values[] | select(.key == "pf-svc-api-key") | .value) = $gateway_key' \
             "$template" > "$RUNNER_TEMP/postman-smoke-environment.json"
 
       - name: Run read-only smoke subset

@@ -117,7 +117,7 @@ payloads, personal data, or raw provider responses.
 ## Environments: LOCAL vs GCP
 
 Both environments share the URL variables and the single gateway variable
-`pf-gateway-api-key`. Business requests send `X-Gateway-API-Key`; health requests send
+`pf-svc-api-key`. Business requests send `X-Gateway-API-Key`; health requests send
 no key. Whichever environment is active in the Postman UI overrides the collection's
 own harmless defaults, so switching target just means picking a different environment
 from the dropdown -- no request needs editing. LOCAL intentionally keeps the gateway
@@ -126,7 +126,7 @@ variable empty because direct local services do not require a client key.
 | | `pf-ecosystem.postman_environment.local.json` | `pf-ecosystem.postman_environment.gcp.json` |
 |---|---|---|
 | `*-url` values | `http://localhost:8001` / `:8000` | real Cloud Run URLs |
-| `pf-gateway-api-key` in the committed file | always `""` | always `""` |
+| `pf-svc-api-key` in the committed file | always `""` | always `""` |
 | Real key comes from | no key; direct local services | GitHub Secret `PF_GATEWAY_API_KEY_GCP` |
 
 **Why the api-key fields are always empty in git:** a Postman `"type": "secret"` variable
