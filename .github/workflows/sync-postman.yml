@@ -11,7 +11,7 @@
 #   POSTMAN_COLLECTION_UID   — target collection's UID
 #   POSTMAN_ENV_UID_LOCAL    — LOCAL environment's UID
 #   POSTMAN_ENV_UID_GCP      — GCP environment's UID
-#   PF_GATEWAY_API_KEY_GCP     — restricted GCP API Gateway consumer key (injected into GCP env)
+#   PF_SVC_API_KEY     — restricted GCP API Gateway consumer key (injected into GCP env)
 #   PF_SHEETS_API_KEY        — pf-sheets GET_CLP_API_KEY Script Property
 #                              (injected into the collection's own variable --
 #                              pf-sheets has no local/gcp split, single deployment)
@@ -136,7 +136,7 @@ jobs:
           - name: GCP
             file: pf-ecosystem.postman_environment.gcp.json
             env_uid_secret: POSTMAN_ENV_UID_GCP
-            gateway_key_secret: PF_GATEWAY_API_KEY_GCP
+            gateway_key_secret: PF_SVC_API_KEY
             require_gateway_key: true
     steps:
       - uses: actions/checkout@v7
@@ -148,7 +148,7 @@ jobs:
         env:
           POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
           ENV_UID: ${{ secrets[matrix.env_uid_secret] }}
-          PF_GATEWAY_API_KEY_GCP: ${{ secrets.PF_GATEWAY_API_KEY_GCP }}
+          PF_SVC_API_KEY: ${{ secrets.PF_SVC_API_KEY }}
         run: |
           set -euo pipefail
 
@@ -162,9 +162,9 @@ jobs:
           # fail loudly, never silently overwrite a real key already set in
           # Postman with an empty string (this happened once, see git log).
           if [ "${{ matrix.name }}" = "GCP" ]; then
-            GATEWAY_API_KEY="$PF_GATEWAY_API_KEY_GCP"
+            GATEWAY_API_KEY="$PF_SVC_API_KEY"
             if [ -z "${GATEWAY_API_KEY}" ]; then
-              echo "::error::PF_GATEWAY_API_KEY_GCP is not set or empty." >&2
+              echo "::error::PF_SVC_API_KEY is not set or empty." >&2
               exit 1
             fi
           else
