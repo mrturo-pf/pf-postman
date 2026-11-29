@@ -26,7 +26,7 @@ jobs:
         env:
           PF_SVC_REFERENCE_URL: ${{ inputs.pf_svc_reference_url }}
           PF_SVC_INCOME_URL: ${{ inputs.pf_svc_income_url }}
-          PF_GATEWAY_API_KEY: ${{ secrets.PF_GATEWAY_API_KEY_GCP }}
+          PF_GATEWAY_API_KEY: ${{ secrets.PF_SVC_API_KEY }}
         run: |
           set -euo pipefail
           test -n "$PF_GATEWAY_API_KEY"
