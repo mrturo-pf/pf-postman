@@ -127,7 +127,7 @@ variable empty because direct local services do not require a client key.
 |---|---|---|
 | `*-url` values | `http://localhost:8001` / `:8000` | real Cloud Run URLs |
 | `pf-svc-api-key` in the committed file | always `""` | always `""` |
-| Real key comes from | no key; direct local services | GitHub Secret `PF_GATEWAY_API_KEY_GCP` |
+| Real key comes from | no key; direct local services | GitHub Secret `PF_SVC_API_KEY` |
 
 **Why the api-key fields are always empty in git:** a Postman `"type": "secret"` variable
 only *masks* the value in the UI -- the raw value is still plain text in the exported
@@ -140,7 +140,7 @@ deleted. The repo itself never sees a real key.
 Practical effect: editing `*-url` values here and pushing updates Postman immediately.
 Editing an `*-api-key` value here does **nothing** (it always gets overwritten with the
 GitHub Secret's value on sync) -- to rotate a key, update the GitHub Secret instead
-(`gh secret set PF_GATEWAY_API_KEY_GCP --repo mrturo-pf/pf-postman`) and re-run the workflow
+(`gh secret set PF_SVC_API_KEY --repo mrturo-pf/pf-postman`) and re-run the workflow
 (push any change under `this repository`, or `gh workflow run "CI / Sync Postman Collection" --repo mrturo-pf/pf-postman`).
 
 ## One-time setup
@@ -165,7 +165,7 @@ GitHub Secret's value on sync) -- to rotate a key, update the GitHub Secret inst
    | `POSTMAN_COLLECTION_UID` | the collection's UID |
    | `POSTMAN_ENV_UID_LOCAL` | the `LOCAL` environment's UID |
    | `POSTMAN_ENV_UID_GCP` | the `GCP` environment's UID |
-   | `PF_GATEWAY_API_KEY_GCP` | restricted GCP API Gateway consumer key for the managed PF gateway service |
+   | `PF_SVC_API_KEY` | restricted GCP API Gateway consumer key for the managed PF gateway service |
    | `PF_SHEETS_API_KEY` | pf-sheets `GET_CLP_API_KEY` Script Property -- Apps Script editor → Project Settings → Script Properties (no CLI/file access, it's cloud-only) |
 
    Prefer piping values into `gh secret set` over pasting them anywhere they'd be
@@ -173,7 +173,7 @@ GitHub Secret's value on sync) -- to rotate a key, update the GitHub Secret inst
    ```bash
    # Local services intentionally need no gateway key; only configure the GCP key.
    gcloud services api-keys get-key-string <gateway-key-id> \
-     | gh secret set PF_GATEWAY_API_KEY_GCP --repo mrturo-pf/pf-postman
+     | gh secret set PF_SVC_API_KEY --repo mrturo-pf/pf-postman
    ```
    Production values living in GCP Secret Manager may be blocked from direct CLI access
    by VPC Service Controls, depending on org policy -- fetch them via the GCP Console
