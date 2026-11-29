@@ -2088,7 +2088,7 @@
   "variable": [
     {
       "key": "pf-svc-gateway-url",
-      "value": "https://pf-backend-gateway-poc-88uq0qjn.uc.gateway.dev",
+      "value": "https://pf-svc-88uq0qjn.uc.gateway.dev",
       "type": "string",
       "description": "GCP API Gateway facade. Routes: /reference/* and /income/*; direct Cloud Run URLs remain rollback paths."
     },
