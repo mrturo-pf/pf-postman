@@ -11,7 +11,6 @@
 #   POSTMAN_COLLECTION_UID   — target collection's UID
 #   POSTMAN_ENV_UID_LOCAL    — LOCAL environment's UID
 #   POSTMAN_ENV_UID_GCP      — GCP environment's UID
-#   PF_GATEWAY_API_KEY_LOCAL   — optional; local requests do not require a key
 #   PF_GATEWAY_API_KEY_GCP     — restricted GCP API Gateway consumer key (injected into GCP env)
 #   PF_SHEETS_API_KEY        — pf-sheets GET_CLP_API_KEY Script Property
 #                              (injected into the collection's own variable --
@@ -133,7 +132,6 @@ jobs:
           - name: LOCAL
             file: pf-ecosystem.postman_environment.local.json
             env_uid_secret: POSTMAN_ENV_UID_LOCAL
-            gateway_key_secret: PF_GATEWAY_API_KEY_LOCAL
             require_gateway_key: false
           - name: GCP
             file: pf-ecosystem.postman_environment.gcp.json
@@ -150,7 +148,6 @@ jobs:
         env:
           POSTMAN_API_KEY: ${{ secrets.POSTMAN_API_KEY }}
           ENV_UID: ${{ secrets[matrix.env_uid_secret] }}
-          PF_GATEWAY_API_KEY_LOCAL: ${{ secrets.PF_GATEWAY_API_KEY_LOCAL }}
           PF_GATEWAY_API_KEY_GCP: ${{ secrets.PF_GATEWAY_API_KEY_GCP }}
         run: |
           set -euo pipefail

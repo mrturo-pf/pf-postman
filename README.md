@@ -165,7 +165,6 @@ GitHub Secret's value on sync) -- to rotate a key, update the GitHub Secret inst
    | `POSTMAN_COLLECTION_UID` | the collection's UID |
    | `POSTMAN_ENV_UID_LOCAL` | the `LOCAL` environment's UID |
    | `POSTMAN_ENV_UID_GCP` | the `GCP` environment's UID |
-   | `PF_GATEWAY_API_KEY_LOCAL` | optional; leave empty because local direct services do not require a key |
    | `PF_GATEWAY_API_KEY_GCP` | restricted GCP API Gateway consumer key for the managed PF gateway service |
    | `PF_SHEETS_API_KEY` | pf-sheets `GET_CLP_API_KEY` Script Property -- Apps Script editor → Project Settings → Script Properties (no CLI/file access, it's cloud-only) |
 
