@@ -74,7 +74,7 @@ jobs:
 
       - name: Start local APIs
         env:
-          PF_DATABASE_URL: postgresql+asyncpg://pf_db:pf_db@localhost:5432/pf_db
+          PF_SVC_INCOME_DATABASE_URL: postgresql+asyncpg://pf_db:pf_db@localhost:5432/pf_db
           PF_SVC_REFERENCE_URL: http://localhost:8001
         run: |
           set -euo pipefail
