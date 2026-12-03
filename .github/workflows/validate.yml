@@ -7,13 +7,6 @@ on:
       - "pf-ecosystem.postman_environment.local.json"
       - "pf-ecosystem.postman_environment.gcp.json"
       - ".github/workflows/validate.yml"
-  push:
-    branches: [main]
-    paths:
-      - "pf-ecosystem.postman_collection.json"
-      - "pf-ecosystem.postman_environment.local.json"
-      - "pf-ecosystem.postman_environment.gcp.json"
-      - ".github/workflows/validate.yml"
   workflow_dispatch: {}
 
 permissions:
