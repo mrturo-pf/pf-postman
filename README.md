@@ -1,7 +1,7 @@
 # Postman collection — pf ecosystem
 
 Single Postman collection covering all `pf-*` services with an HTTP surface (`pf-svc-reference`,
-`pf-svc-income`, and `pf-sheets` — `pf-db` has no HTTP API; it is DDL/migrations only),
+`pf-svc-income`, `pf-svc-user`, and `pf-sheets` — `pf-db` has no HTTP API; it is DDL/migrations only),
 plus two environments (`LOCAL`, `GCP`). After an authorized push to `main`, the workflow
 syncs the repository assets to Postman. Everything lives here as plain JSON so it can be
 edited like any other file in this repo (by hand or by code-puppy).

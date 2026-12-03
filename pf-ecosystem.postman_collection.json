@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "1b67e88d-11f3-475f-982d-404d16227e85",
     "name": "pf ecosystem",
-    "description": "All pf-* services in one collection: pf-svc-reference, pf-svc-income, pf-sheets, plus the GCP API Gateway facade. Gateway routes use {{pf-svc-gateway-url}}/reference/* and {{pf-svc-gateway-url}}/income/*; the gateway validates X-API-Key and the proxy preserves X-Request-ID. pf-db is DDL/migrations only and exposes no HTTP API. Managed as JSON in pf-postman -- see the pf-postman README for how edits here sync to your real Postman workspace.",
+    "description": "All pf-* services in one collection: pf-svc-reference, pf-svc-income, pf-svc-user, pf-sheets, plus the GCP API Gateway facade. Gateway routes use {{pf-svc-gateway-url}}/reference/*, {{pf-svc-gateway-url}}/income/*, and {{pf-svc-gateway-url}}/user/*; user requests require the placeholder {{pf-svc-user-token}} and never commit credentials. The gateway validates X-API-Key where applicable and the proxy preserves X-Request-ID. pf-db is DDL/migrations only and exposes no HTTP API. Managed as JSON in pf-postman -- see the pf-postman README for how edits here sync to your real Postman workspace.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -678,8 +678,7 @@
           "name": "Health",
           "request": {
             "method": "GET",
-            "header": [
-            ],
+            "header": [],
             "url": {
               "raw": "{{pf-svc-reference-url}}/health",
               "host": [
@@ -1075,8 +1074,7 @@
           "name": "Health",
           "request": {
             "method": "GET",
-            "header": [
-            ],
+            "header": [],
             "url": {
               "raw": "{{pf-svc-income-url}}/health",
               "host": [
@@ -1828,6 +1826,260 @@
         }
       ],
       "description": "See modules/pf-svc-income/docs/api.md for the full reference."
+    },
+    {
+      "name": "pf-svc-user",
+      "description": "User, workspace, membership, and invitation contracts through the API Gateway. Requires a verified Identity Platform JWT in pf-svc-user-token.",
+      "item": [
+        {
+          "name": "Accept invitation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pf-svc-user-token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{pf-svc-gateway-url}}/user/invitations/accept",
+              "host": [
+                "{{pf-svc-gateway-url}}"
+              ],
+              "path": [
+                "user",
+                "invitations",
+                "accept"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{invitation-token}}\",\n  \"email\": \"{{invitee-email}}\",\n  \"email_verified\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create invitation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pf-svc-user-token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{pf-svc-gateway-url}}/user/workspaces/{{workspace-id}}/invitations",
+              "host": [
+                "{{pf-svc-gateway-url}}"
+              ],
+              "path": [
+                "user",
+                "workspaces",
+                "{{workspace-id}}",
+                "invitations"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{invitee-email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create workspace",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pf-svc-user-token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{pf-svc-gateway-url}}/user/workspaces",
+              "host": [
+                "{{pf-svc-gateway-url}}"
+              ],
+              "path": [
+                "user",
+                "workspaces"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman workspace\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate self",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pf-svc-user-token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{pf-svc-gateway-url}}/user/me/deactivate",
+              "host": [
+                "{{pf-svc-gateway-url}}"
+              ],
+              "path": [
+                "user",
+                "me",
+                "deactivate"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirm\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List workspace members",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pf-svc-user-token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{pf-svc-gateway-url}}/user/workspaces/{{workspace-id}}/members",
+              "host": [
+                "{{pf-svc-gateway-url}}"
+              ],
+              "path": [
+                "user",
+                "workspaces",
+                "{{workspace-id}}",
+                "members"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List workspaces",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pf-svc-user-token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{pf-svc-gateway-url}}/user/workspaces",
+              "host": [
+                "{{pf-svc-gateway-url}}"
+              ],
+              "path": [
+                "user",
+                "workspaces"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Leave workspace",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pf-svc-user-token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{pf-svc-gateway-url}}/user/workspaces/{{workspace-id}}/members/leave",
+              "host": [
+                "{{pf-svc-gateway-url}}"
+              ],
+              "path": [
+                "user",
+                "workspaces",
+                "{{workspace-id}}",
+                "members",
+                "leave"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "variable": [
