@@ -122,7 +122,23 @@ variable `pf-svc-user-token`. Reference, income, and user business requests send
 the same JWT because backend health is protected. Whichever environment is active in
 the Postman UI overrides the collection's harmless defaults, so switching target just
 means picking a different environment from the dropdown -- no request needs editing.
-The token value must be supplied locally in Postman and must never be committed.
+The token is bootstrapped locally through the collection's `Authentication` folder:
+
+1. Obtain a short-lived Google OAuth access token through an interactive OAuth 2.0
+   Authorization Code + PKCE login. The first login is intentionally interactive; Postman
+   cannot silently impersonate a Google user.
+2. Store that short-lived credential only in the active environment variable
+   `google-oauth-access-token`.
+3. Run `Authentication / Exchange Google OAuth credential`. Its test script exchanges the
+   Google credential through Identity Platform `accounts:signInWithIdp` and stores only the
+   returned `idToken`, `refreshToken`, and local expiry timestamp in secret environment
+   variables.
+4. Protected requests use the collection pre-request script. It refreshes near-expiry tokens
+   through `securetoken.googleapis.com` and skips the request with an actionable message if
+   bootstrap data is missing.
+
+Never commit any of these values. The collection cannot perform the initial Google consent
+without a user interaction, but token exchange and subsequent refresh are automated.
 
 | | `pf-ecosystem.postman_environment.local.json` | `pf-ecosystem.postman_environment.gcp.json` |
 |---|---|---|

@@ -2,10 +2,60 @@
   "info": {
     "_postman_id": "1b67e88d-11f3-475f-982d-404d16227e85",
     "name": "pf ecosystem",
-    "description": "All pf-* services in one collection: pf-svc-reference, pf-svc-income, pf-svc-user, pf-sheets, plus the GCP API Gateway facade. Gateway routes use {{pf-svc-gateway-url}}/reference/*, {{pf-svc-gateway-url}}/income/*, and {{pf-svc-gateway-url}}/user/*; user requests require the placeholder {{pf-svc-user-token}} and never commit credentials. The gateway validates X-API-Key where applicable and the proxy preserves X-Request-ID. pf-db is DDL/migrations only and exposes no HTTP API. Managed as JSON in pf-postman -- see the pf-postman README for how edits here sync to your real Postman workspace.",
+    "description": "All pf-* services in one collection: pf-svc-reference, pf-svc-income, pf-svc-user, pf-sheets, plus the GCP API Gateway facade. Gateway routes use {{pf-svc-gateway-url}}/reference/*, {{pf-svc-gateway-url}}/income/*, and {{pf-svc-gateway-url}}/user/*; user requests require the placeholder {{pf-svc-user-token}} and never commit credentials. The gateway validates X-API-Key where applicable and the proxy preserves X-Request-ID. pf-db is DDL/migrations only and exposes no HTTP API. Managed as JSON in pf-postman -- see the pf-postman README for how edits here sync to your real Postman workspace. Authentication uses the Authentication folder for an interactive first-time Google OAuth/PKCE exchange and automatically refreshes the Identity Platform token for protected requests.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const bootstrapRequests = [\"Exchange Google OAuth credential\", \"Refresh Identity Platform token\"];",
+          "if (bootstrapRequests.includes(pm.info.requestName)) { return; }",
+          "",
+          "const token = pm.environment.get(\"pf-svc-user-token\");",
+          "const refreshToken = pm.environment.get(\"pf-svc-user-refresh-token\");",
+          "const expiresAt = Number(pm.environment.get(\"pf-svc-user-token-expires-at\") || 0);",
+          "const safetyWindowMs = 60 * 1000;",
+          "",
+          "if (token && expiresAt > Date.now() + safetyWindowMs) { return; }",
+          "",
+          "if (!refreshToken) {",
+          "  console.error(\"No Identity Platform token. Run Authentication / Exchange Google OAuth credential first.\");",
+          "  pm.execution.skipRequest();",
+          "  return;",
+          "}",
+          "",
+          "const apiKey = pm.environment.get(\"identity-platform-web-api-key\");",
+          "if (!apiKey) {",
+          "  console.error(\"identity-platform-web-api-key is required for token refresh.\");",
+          "  pm.execution.skipRequest();",
+          "  return;",
+          "}",
+          "",
+          "pm.sendRequest({",
+          "  url: \"https://securetoken.googleapis.com/v1/token?key=\" + encodeURIComponent(apiKey),",
+          "  method: \"POST\",",
+          "  header: { \"Content-Type\": \"application/x-www-form-urlencoded\" },",
+          "  body: {",
+          "    mode: \"urlencoded\",",
+          "    urlencoded: [{ key: \"grant_type\", value: \"refresh_token\" }, { key: \"refresh_token\", value: refreshToken }]",
+          "  }",
+          "}, function (error, response) {",
+          "  if (error || response.code < 200 || response.code >= 300) {",
+          "    console.error(\"Identity Platform refresh failed\", error || response.text());",
+          "    pm.execution.skipRequest();",
+          "    return;",
+          "  }",
+          "  const payload = response.json();",
+          "  pm.environment.set(\"pf-svc-user-token\", payload.id_token);",
+          "  pm.environment.set(\"pf-svc-user-refresh-token\", payload.refresh_token || refreshToken);",
+          "  pm.environment.set(\"pf-svc-user-token-expires-at\", String(Date.now() + Number(payload.expires_in || 3600) * 1000));",
+          "});"
+        ]
+      }
+    },
     {
       "listen": "test",
       "script": {
@@ -148,6 +198,158 @@
     }
   ],
   "item": [
+    {
+      "name": "Authentication",
+      "description": "Interactive Google OAuth bootstrap and automatic Identity Platform token refresh. Never commit secret variable values.",
+      "item": [
+        {
+          "name": "Exchange Google OAuth credential",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key={{identity-platform-web-api-key}}",
+              "protocol": "https",
+              "host": [
+                "identitytoolkit",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "accounts:signInWithIdp"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{identity-platform-web-api-key}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "postBody",
+                  "value": "access_token={{google-oauth-access-token}}&providerId=google.com",
+                  "type": "text"
+                },
+                {
+                  "key": "requestUri",
+                  "value": "http://localhost",
+                  "type": "text"
+                },
+                {
+                  "key": "returnIdpCredential",
+                  "value": "true",
+                  "type": "text"
+                },
+                {
+                  "key": "returnSecureToken",
+                  "value": "true",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "First-time interactive bootstrap. Obtain a Google OAuth access token with Authorization Code + PKCE, store it only in the secret environment variable, then run this request. The test script stores only the returned Identity Platform token and refresh token in the active local environment."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Identity Platform exchange succeeded\", function () {",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const payload = pm.response.json();",
+                  "  pm.environment.set(\"pf-svc-user-token\", payload.idToken);",
+                  "  pm.environment.set(\"pf-svc-user-refresh-token\", payload.refreshToken);",
+                  "  pm.environment.set(\"pf-svc-user-token-expires-at\", String(Date.now() + Number(payload.expiresIn || 3600) * 1000));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "Refresh Identity Platform token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "https://securetoken.googleapis.com/v1/token?key={{identity-platform-web-api-key}}",
+              "protocol": "https",
+              "host": [
+                "securetoken",
+                "googleapis",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "token"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{identity-platform-web-api-key}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "refresh_token",
+                  "type": "text"
+                },
+                {
+                  "key": "refresh_token",
+                  "value": "{{pf-svc-user-refresh-token}}",
+                  "type": "text"
+                }
+              ]
+            },
+            "description": "Manual refresh request for troubleshooting. Protected requests refresh automatically when the token is near expiry."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text",
+                "exec": [
+                  "pm.test(\"Identity Platform refresh succeeded\", function () {",
+                  "  pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});",
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const payload = pm.response.json();",
+                  "  pm.environment.set(\"pf-svc-user-token\", payload.id_token);",
+                  "  pm.environment.set(\"pf-svc-user-refresh-token\", payload.refresh_token || pm.environment.get(\"pf-svc-user-refresh-token\"));",
+                  "  pm.environment.set(\"pf-svc-user-token-expires-at\", String(Date.now() + Number(payload.expires_in || 3600) * 1000));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
     {
       "name": "pf-svc-reference",
       "item": [
