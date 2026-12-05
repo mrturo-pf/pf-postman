@@ -116,32 +116,30 @@ payloads, personal data, or raw provider responses.
 
 ## Environments: LOCAL vs GCP
 
-Both environments share the URL variables and the single gateway variable
-`pf-svc-api-key`. Business requests send `X-Gateway-API-Key`; health requests send
-no key. Whichever environment is active in the Postman UI overrides the collection's
-own harmless defaults, so switching target just means picking a different environment
-from the dropdown -- no request needs editing. LOCAL intentionally keeps the gateway
-variable empty because direct local services do not require a client key.
+Both environments share the URL variables and the verified Identity Platform JWT
+variable `pf-svc-user-token`. Reference, income, and user business requests send
+`Authorization: Bearer {{pf-svc-user-token}}`; health requests through the gateway use
+the same JWT because backend health is protected. Whichever environment is active in
+the Postman UI overrides the collection's harmless defaults, so switching target just
+means picking a different environment from the dropdown -- no request needs editing.
+The token value must be supplied locally in Postman and must never be committed.
 
 | | `pf-ecosystem.postman_environment.local.json` | `pf-ecosystem.postman_environment.gcp.json` |
 |---|---|---|
 | `*-url` values | `http://localhost:8001` / `:8000` | real Cloud Run URLs |
-| `pf-svc-api-key` in the committed file | always `""` | always `""` |
-| Real key comes from | no key; direct local services | GitHub Secret `PF_SVC_API_KEY` |
+| `pf-svc-user-token` in the committed file | always `""` | always `""` |
+| Real token comes from | a local Identity Platform test login | a local Identity Platform test login |
 
-**Why the api-key fields are always empty in git:** a Postman `"type": "secret"` variable
-only *masks* the value in the UI -- the raw value is still plain text in the exported
-JSON. Committing a real key (even a local dev one) would put it in git history forever.
-Instead, the real values live only as GitHub Secrets and get injected into a throwaway
-copy of the file inside the GitHub Actions runner, by variable key name (via `jq`,
-never blind text substitution), right before the `PUT` to Postman -- then that copy is
-deleted. The repo itself never sees a real key.
+**Why the token field is always empty in git:** a Postman `"type": "secret"` variable
+only masks the value in the UI; the raw value is still plain text in an exported JSON
+file. Put a short-lived Identity Platform ID token into the active Postman environment
+locally. Never commit the token, paste it into workflow inputs, or store it in the
+collection.
 
 Practical effect: editing `*-url` values here and pushing updates Postman immediately.
-Editing an `*-api-key` value here does **nothing** (it always gets overwritten with the
-GitHub Secret's value on sync) -- to rotate a key, update the GitHub Secret instead
-(`gh secret set PF_SVC_API_KEY --repo mrturo-pf/pf-postman`) and re-run the workflow
-(push any change under `this repository`, or `gh workflow run "CI / Sync Postman Collection" --repo mrturo-pf/pf-postman`).
+The collection already adds the `Bearer` prefix, so paste only the raw ID token into
+`pf-svc-user-token`. Obtain a fresh token after expiry and keep production allowlist
+restrictions unchanged.
 
 ## One-time setup
 
