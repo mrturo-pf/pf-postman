@@ -1881,6 +1881,32 @@
           "response": []
         },
         {
+          "name": "Archive workspace",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pf-svc-user-token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{pf-svc-gateway-url}}/user/workspaces/{{workspace-id}}/archive",
+              "host": [
+                "{{pf-svc-gateway-url}}"
+              ],
+              "path": [
+                "user",
+                "workspaces",
+                "{{workspace-id}}",
+                "archive"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Create invitation",
           "request": {
             "method": "POST",
@@ -1998,6 +2024,91 @@
           "response": []
         },
         {
+          "name": "Demote member",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pf-svc-user-token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{pf-svc-gateway-url}}/user/workspaces/{{workspace-id}}/members/{{target-user-id}}/demote",
+              "host": [
+                "{{pf-svc-gateway-url}}"
+              ],
+              "path": [
+                "user",
+                "workspaces",
+                "{{workspace-id}}",
+                "members",
+                "{{target-user-id}}",
+                "demote"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get workspace",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pf-svc-user-token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{pf-svc-gateway-url}}/user/workspaces/{{workspace-id}}",
+              "host": [
+                "{{pf-svc-gateway-url}}"
+              ],
+              "path": [
+                "user",
+                "workspaces",
+                "{{workspace-id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Leave workspace",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pf-svc-user-token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{pf-svc-gateway-url}}/user/workspaces/{{workspace-id}}/members/leave",
+              "host": [
+                "{{pf-svc-gateway-url}}"
+              ],
+              "path": [
+                "user",
+                "workspaces",
+                "{{workspace-id}}",
+                "members",
+                "leave"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "List workspace members",
           "request": {
             "method": "GET",
@@ -2058,7 +2169,7 @@
           "response": []
         },
         {
-          "name": "Leave workspace",
+          "name": "Promote member",
           "request": {
             "method": "POST",
             "header": [
@@ -2066,15 +2177,10 @@
                 "key": "Authorization",
                 "value": "Bearer {{pf-svc-user-token}}",
                 "type": "text"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
               }
             ],
             "url": {
-              "raw": "{{pf-svc-gateway-url}}/user/workspaces/{{workspace-id}}/members/leave",
+              "raw": "{{pf-svc-gateway-url}}/user/workspaces/{{workspace-id}}/members/{{target-user-id}}/promote",
               "host": [
                 "{{pf-svc-gateway-url}}"
               ],
@@ -2083,7 +2189,35 @@
                 "workspaces",
                 "{{workspace-id}}",
                 "members",
-                "leave"
+                "{{target-user-id}}",
+                "promote"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove member",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pf-svc-user-token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{pf-svc-gateway-url}}/user/workspaces/{{workspace-id}}/members/{{target-user-id}}",
+              "host": [
+                "{{pf-svc-gateway-url}}"
+              ],
+              "path": [
+                "user",
+                "workspaces",
+                "{{workspace-id}}",
+                "members",
+                "{{target-user-id}}"
               ]
             }
           },
@@ -2173,6 +2307,12 @@
       "key": "pf-svc-api-key",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "target-user-id",
+      "value": "",
+      "type": "string",
+      "description": "Target member user ID for workspace role/removal requests; fill locally during an authorized test."
     }
   ]
 }
