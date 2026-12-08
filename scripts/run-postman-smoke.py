@@ -63,6 +63,11 @@ def parse_args() -> argparse.Namespace:
         help="Include a specific template ID; disabled by default because IDs are not stable fixtures.",
     )
     parser.add_argument(
+        "--include-workspace",
+        action="store_true",
+        help="Include workspace-resource requests; disabled by default because workspace IDs are not stable fixtures.",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Write the filtered collection and print its request count without running Newman.",
@@ -84,6 +89,7 @@ def filter_items(
     include_job_status: bool = False,
     include_payroll_period: bool = False,
     include_template: bool = False,
+    include_workspace: bool = False,
 ) -> tuple[list[Any], int]:
     """Keep only read-only requests while preserving folder structure."""
     filtered: list[Any] = []
@@ -97,6 +103,8 @@ def filter_items(
             continue
         if item.get("name") == "Get one template" and not include_template:
             continue
+        if item.get("name") in {"Get workspace", "List workspace members"} and not include_workspace:
+            continue
         request = item.get("request")
         if isinstance(request, dict):
             if str(request.get("method", "")).upper() in READ_ONLY_METHODS:
@@ -106,7 +114,7 @@ def filter_items(
         children = item.get("item")
         if isinstance(children, list):
             child_items, child_count = filter_items(
-                children, include_job_status, include_payroll_period, include_template
+                children, include_job_status, include_payroll_period, include_template, include_workspace
             )
             if child_items:
                 folder = dict(item)
@@ -122,6 +130,7 @@ def build_smoke_collection(
     include_job_status: bool = False,
     include_payroll_period: bool = False,
     include_template: bool = False,
+    include_workspace: bool = False,
 ) -> tuple[dict[str, Any], int]:
     """Return a collection containing only read-only requests."""
     smoke = dict(collection)
@@ -131,7 +140,7 @@ def build_smoke_collection(
         if include_sheets or not isinstance(item, dict) or item.get("name") != "pf-sheets"
     ]
     items, request_count = filter_items(
-        source_items, include_job_status, include_payroll_period, include_template
+        source_items, include_job_status, include_payroll_period, include_template, include_workspace
     )
     smoke["item"] = items
     return smoke, request_count
@@ -148,6 +157,7 @@ def main() -> int:
             include_job_status=arguments.include_job_status,
             include_payroll_period=arguments.include_payroll_period,
             include_template=arguments.include_template,
+            include_workspace=arguments.include_workspace,
         )
         if request_count == 0:
             raise ValueError("No read-only requests found in the collection")
