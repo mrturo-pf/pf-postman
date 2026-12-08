@@ -140,6 +140,30 @@ The token is bootstrapped locally through the collection's `Authentication` fold
 Never commit any of these values. The collection cannot perform the initial Google consent
 without a user interaction, but token exchange and subsequent refresh are automated.
 
+### Local Google OAuth bootstrap
+
+Use the local helper to obtain the first Google OAuth credential without putting client settings
+or tokens in the repository:
+
+```bash
+cd postman
+mkdir -p secrets
+chmod 700 secrets
+cat > secrets/google-oauth.env <<'EOF'
+GOOGLE_CLIENT_ID='your-web-client-id.apps.googleusercontent.com'
+GOOGLE_CLIENT_SECRET='your-client-secret'
+REDIRECT_URI='https://oauth.pstmn.io/v1/callback'
+EOF
+chmod 600 secrets/google-oauth.env
+python3 scripts/google-oauth-pkce-bootstrap.py
+```
+
+The helper opens Google's interactive consent page, validates OAuth state/PKCE, and saves the
+short-lived response to `secrets/google-oauth-token.json` with mode `0600`. Copy only its
+`access_token` locally into the Postman environment variable `google-oauth-access-token`,
+then run `Authentication / Exchange Google OAuth credential`. Never commit either file or
+paste their contents into chat or workflow inputs.
+
 | | `pf-ecosystem.postman_environment.local.json` | `pf-ecosystem.postman_environment.gcp.json` |
 |---|---|---|
 | `*-url` values | `http://localhost:8001` / `:8000` | real Cloud Run URLs |
