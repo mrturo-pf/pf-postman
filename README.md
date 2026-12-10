@@ -2,22 +2,24 @@
 
 Single Postman collection covering all `pf-*` services with an HTTP surface (`pf-svc-reference`,
 `pf-svc-income`, `pf-svc-user`, and `pf-sheets` — `pf-db` has no HTTP API; it is DDL/migrations only),
-plus two environments (`LOCAL`, `GCP`). After an authorized push to `main`, the workflow
+plus two environments (`LOCAL`, `GCP`). After a pull request merges to `main`, the workflow
 syncs the repository assets to Postman. Everything lives here as plain JSON so it can be
 edited like any other file in this repo (by hand or by code-puppy).
 
 ## Contribution workflow
 
-Commit collection or environment changes directly to `main`. The `Postman assets
-validation` check runs on the push and must pass before synchronization. The same
-push to `main` triggers the Postman synchronization workflow.
+Work on a dedicated branch and open a pull request targeting `main`. `main` is
+protected: direct pushes are blocked, and the required checks (`Documentation language`
+and `Postman assets validation`) must pass before merge. The validation check runs on
+the pull request; the merge to `main` triggers the Postman synchronization workflow,
+which validates again before synchronizing.
 
 ```
 edit pf-ecosystem.postman_collection.json
   or pf-ecosystem.postman_environment.{local,gcp}.json
         │
         ▼
-   push to main → Validate → Synchronize
+   pull request → checks → merge to main → Validate → Synchronize
         │
         ▼
    .github/workflows/sync-postman.yml
@@ -42,8 +44,8 @@ provider, or create a Google Drive artifact.
 
 | Change or operation | Automatic trigger | Manual trigger | Safety boundary |
 |---|---|---|---|
-| Collection, environment, or validation-workflow JSON/YAML | `validate.yml` on pull requests and pushes to `main` | `workflow_dispatch` for an intentional rerun | JSON/whitespace checks only; no HTTP calls |
-| Collection publication to Postman | Push to `main` after validation | `sync-postman.yml` dispatch for an approved retry | Secrets are injected into throwaway files; repository JSON stays sanitized |
+| Collection, environment, or validation-workflow JSON/YAML | `validate.yml` on pull requests | `workflow_dispatch` for an intentional rerun | JSON/whitespace checks only; no HTTP calls |
+| Collection publication to Postman | Merge (push) to `main`; `sync-postman.yml` validates first | `sync-postman.yml` dispatch for an approved retry | Secrets are injected into throwaway files; repository JSON stays sanitized |
 | OpenAPI or service-contract changes | Owning service CI remains authoritative; the Postman repository does not guess a target | Dispatch `run-api-coverage.yml` with explicit read-only OpenAPI URLs | Fetch only HTTPS/read-only `/openapi.json`; no API key or mutation |
 | Disposable fixtures or Postman runner changes | No remote execution | Dispatch `run-postman-integration-local.yml` | Loopback services, disposable database, synthetic identifiers, cleanup in `finally` |
 | Read-only smoke against LOCAL/GCP | No automatic remote execution | Dispatch `run-postman-smoke.yml` with explicit target and URLs | Bounded read-only subset; GCP requires explicit target selection and secrets |
@@ -217,7 +219,7 @@ restrictions unchanged.
    by VPC Service Controls, depending on org policy -- fetch them via the GCP Console
    or an already-authorized path instead if `gcloud secrets versions access` is denied.
 
-4. After pushing a validated change to `main`, check the **Actions** tab — the
+4. After merging a validated pull request to `main`, check the **Actions** tab — the
    validation and both sync jobs (`sync-collection`, `sync-environments`) should
    turn green. For a manual operational retry, use `gh workflow run`.
 
