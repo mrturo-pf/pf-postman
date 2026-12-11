@@ -55,6 +55,7 @@ paste their contents into chat or workflow inputs.
 | | `pf-ecosystem.postman_environment.local.json` | `pf-ecosystem.postman_environment.gcp.json` |
 |---|---|---|
 | `*-url` values | `http://localhost:8001` / `:8000` | real Cloud Run URLs |
+| `pf-local-user-id` (synthetic local user, non-secret) | `1` | absent |
 | `pf-svc-user-token` in the committed file | always `""` | always `""` |
 | Real token comes from | a local Identity Platform test login | a local Identity Platform test login |
 
@@ -68,6 +69,29 @@ Practical effect: editing `*-url` values here and pushing updates Postman immedi
 The collection already adds the `Bearer` prefix, so paste only the raw ID token into
 `pf-svc-user-token`. Obtain a fresh token after expiry and keep production allowlist
 restrictions unchanged.
+
+## User context for pf-svc-income: LOCAL vs GCP
+
+`pf-svc-income` fails closed: except `/health`, `/docs`, `/redoc`, and `/openapi.json`,
+every request needs the trusted headers `X-PF-User-ID` (positive integer) and
+`X-PF-User-Status: ACTIVE`. Otherwise it answers `401 USER_CONTEXT_REQUIRED`, or
+`403 USER_DISABLED` for a non-active status. The legacy `X-API-Key` header is retired for
+income and is no longer sent.
+
+- **GCP:** requests go through the API Gateway with the JWT in `pf-svc-user-token`. Only
+  `pf-svc-gateway-proxy` produces the trusted headers, after validating the JWT; it
+  strips any client-supplied copies. The GCP environment has no `pf-local-user-id`, so
+  the collection never sends `X-PF-User-*` there.
+- **LOCAL:** the runners and Postman call income directly on `localhost` with no proxy,
+  so they supply the headers themselves. The LOCAL environment defines the non-secret
+  `pf-local-user-id` (default `1`); the collection pre-request script then adds
+  `X-PF-User-ID` and `X-PF-User-Status: ACTIVE` only to requests whose URL starts with a
+  loopback `pf-svc-income-url`. The Python runners read `PF_LOCAL_USER_ID` (default `1`).
+
+These headers are only a convenience for local direct calls; they are not a security
+mechanism, because any client can forge them. Never send them to a gateway or remote
+target. The local stack must run a `pf-svc-income` version that includes the fail-closed
+user-context middleware.
 
 ## One-time setup
 

@@ -28,9 +28,9 @@ def parse_args() -> argparse.Namespace:
         help="Local pf-svc-income base URL; non-local hosts are rejected.",
     )
     parser.add_argument(
-        "--api-key-env",
-        default="PF_SVC_API_KEY",
-        help="Optional services key environment variable; local direct services need none.",
+        "--user-id-env",
+        default="PF_LOCAL_USER_ID",
+        help="Environment variable holding the synthetic local user ID (default value: 1).",
     )
     parser.add_argument(
         "--dry-run",
@@ -91,12 +91,18 @@ def require_object_fields(body: object, fields: tuple[str, ...], context: str) -
 class LocalApi:
     """Minimal JSON client for the local income service."""
 
-    def __init__(self, base_url: str, api_key: str) -> None:
-        """Initialize the client."""
+    def __init__(self, base_url: str, user_id: str) -> None:
+        """Initialize the client with the trusted local user-context headers.
+
+        Local direct calls bypass the gateway proxy, which is what produces these
+        headers in GCP, so the runner supplies them for the synthetic local user.
+        """
         self.base_url = base_url
-        self.headers = {"Content-Type": "application/json"}
-        if api_key:
-            self.headers["X-API-Key"] = api_key
+        self.headers = {
+            "Content-Type": "application/json",
+            "X-PF-User-ID": user_id,
+            "X-PF-User-Status": "ACTIVE",
+        }
 
     def request(self, method: str, path: str, body: object | None = None) -> object:
         """Send one request and fail with a sanitized status/path diagnostic."""
@@ -208,9 +214,11 @@ def main() -> int:
         if arguments.dry_run:
             print("Dry run only: LOCAL employer → contract → template create/update → cleanup")
             return 0
-        api_key = os.environ.get(arguments.api_key_env, "")
+        user_id = os.environ.get(arguments.user_id_env, "") or "1"
+        if not user_id.isdigit() or int(user_id) < 1:
+            raise ValueError(f"{arguments.user_id_env} must be a positive integer")
         run_workflow(
-            LocalApi(base_url, api_key),
+            LocalApi(base_url, user_id),
             defer_cleanup=arguments.defer_cleanup,
         )
         return 0

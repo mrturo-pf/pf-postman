@@ -63,6 +63,9 @@ def build_contract_collection(source: dict[str, Any], pdf: Path, xlsx: Path) -> 
             "name": "PF synthetic payroll contracts",
             "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
         },
+        # Keep only collection pre-request scripts (LOCAL trusted user-context headers);
+        # collection-level tests are not part of these focused contract checks.
+        "event": [event for event in source.get("event", []) if event.get("listen") == "prerequest"],
         "variable": source.get("variable", []),
         "item": selected,
     }
