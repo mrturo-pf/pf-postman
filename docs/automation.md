@@ -81,16 +81,20 @@ workflow is the disposable LOCAL gate. It checks out the PF services, boots a
 PostgreSQL test database, runs OpenAPI coverage and read-only smoke tests, executes
 synthetic mutations, resets the database on exit, and uploads JUnit/log artifacts.
 It has no GCP, Neon, or production target. Invalid gateway-key cases are reserved for
-explicit GCP gateway validation; local direct services intentionally do not require a
-client key.
+explicit GCP gateway validation; local direct services require no client key but do
+require the trusted user-context headers, which the runners and the LOCAL environment
+supply.
 
 ### Local integration fixtures
 
 [`scripts/run-postman-integration.py`](../scripts/run-postman-integration.py) runs a
 synthetic `pf-svc-income` employer → contract → template create/update workflow.
-It rejects non-loopback URLs, accepts an optional gateway key (local direct services
-need none), generates unique fixture identifiers, and always attempts cleanup in
-`finally`:
+It rejects non-loopback URLs, sends the trusted local user-context headers
+(`X-PF-User-ID` from `PF_LOCAL_USER_ID`, default `1`, and `X-PF-User-Status: ACTIVE`;
+see [`environments.md`](environments.md#user-context-for-pf-svc-income-local-vs-gcp)),
+generates unique fixture identifiers, and always attempts cleanup in `finally`. The
+local stack must run a `pf-svc-income` build with the fail-closed user-context
+middleware:
 
 ```bash
 python3 scripts/run-postman-integration.py
@@ -106,3 +110,13 @@ scripts/run-local-integration.sh
 That wrapper backs up the local database, rebuilds it with `local-up-test`, runs the
 integration workflow, and rebuilds the test database again on exit. It rejects
 non-loopback targets. Never point either runner at GCP, Neon, or production.
+
+### Local error-contract checks
+
+[`scripts/check-local-error-contracts.py`](../scripts/check-local-error-contracts.py)
+checks expected `404` and `400/422` responses plus the income user-context contract
+against loopback services, without persisting data: a request without the headers
+returns `401 USER_CONTEXT_REQUIRED`, `X-PF-User-Status: DISABLED` returns
+`403 USER_DISABLED`, and `/health` without headers returns `200`. These cases require a
+`pf-svc-income` build that includes the fail-closed middleware. Headers are never sent
+to non-loopback targets.
