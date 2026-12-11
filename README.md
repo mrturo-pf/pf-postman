@@ -9,8 +9,8 @@ edited like any other file in this repo (by hand or by code-puppy).
 ## Contribution workflow
 
 Work on a dedicated branch and open a pull request targeting `main`. `main` is
-protected: direct pushes are blocked, and the required checks (`Documentation language`
-and `Postman assets validation`) must pass before merge. The validation check runs on
+protected: direct pushes are blocked, and the required checks (`Documentation language`,
+`Postman assets validation`, and `docs-links / Documentation links`) must pass before merge. The validation check runs on
 the pull request; the merge to `main` triggers the Postman synchronization workflow,
 which validates again before synchronizing.
 
