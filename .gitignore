@@ -4,3 +4,6 @@
 node_modules/
 secrets/
 *.log
+
+# Local npm registry configuration (network-specific; keep out of version control)
+.npmrc
