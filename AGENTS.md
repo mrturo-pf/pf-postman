@@ -69,9 +69,8 @@ git diff --check
 
 ## Git
 
-- Use English Conventional Commits.
-- Never commit, push, create a PR, or create the remote repository without
-  explicit owner authorization.
+- Follow the root [shared rules](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#shared-rules) and
+  [GitHub and network operations](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#github-and-network-operations).
 - Keep collection requests grouped by service and synchronized with each
   service's `docs/api.md`.
 - Keep the collection covered by the OpenAPI-to-Postman checker in
