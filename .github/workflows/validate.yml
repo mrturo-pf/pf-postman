@@ -1,14 +1,9 @@
 name: CI / Validate Postman assets
 
 on:
+  # No path filter: "Postman assets validation" is a required check, so it must
+  # report on every pull request or branch protection blocks the merge.
   pull_request:
-    paths:
-      - "pf-ecosystem.postman_collection.json"
-      - "pf-ecosystem.postman_environment.local.json"
-      - "pf-ecosystem.postman_environment.gcp.json"
-      - "README.md"
-      - "scripts/**"
-      - ".github/workflows/validate.yml"
   workflow_dispatch: {}
 
 permissions:

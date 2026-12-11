@@ -53,8 +53,8 @@ Required repository secrets:
 Work on a dedicated branch and submit every change through a pull request targeting
 `main`. `main` is protected: direct pushes are blocked, and the required checks
 (`Documentation language` and `Postman assets validation`) must pass before merge. The
-`validate.yml` workflow runs `Postman assets validation` on pull requests that touch
-the collection, environments, scripts, `README.md`, or the validation workflow. A merge
+`validate.yml` workflow runs `Postman assets validation` on every pull request, without
+a path filter, because a required check that does not run blocks the merge. A merge
 to `main` that changes the collection, an environment, or `sync-postman.yml` triggers
 `sync-postman.yml`, which re-validates and then synchronizes to Postman.
 

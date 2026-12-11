@@ -44,7 +44,7 @@ provider, or create a Google Drive artifact.
 
 | Change or operation | Automatic trigger | Manual trigger | Safety boundary |
 |---|---|---|---|
-| Collection, environment, or validation-workflow JSON/YAML | `validate.yml` on pull requests | `workflow_dispatch` for an intentional rerun | JSON/whitespace checks only; no HTTP calls |
+| Any pull request (required check; no path filter) | `validate.yml` on pull requests | `workflow_dispatch` for an intentional rerun | JSON/whitespace checks only; no HTTP calls |
 | Collection publication to Postman | Merge (push) to `main`; `sync-postman.yml` validates first | `sync-postman.yml` dispatch for an approved retry | Secrets are injected into throwaway files; repository JSON stays sanitized |
 | OpenAPI or service-contract changes | Owning service CI remains authoritative; the Postman repository does not guess a target | Dispatch `run-api-coverage.yml` with explicit read-only OpenAPI URLs | Fetch only HTTPS/read-only `/openapi.json`; no API key or mutation |
 | Disposable fixtures or Postman runner changes | No remote execution | Dispatch `run-postman-integration-local.yml` | Loopback services, disposable database, synthetic identifiers, cleanup in `finally` |
