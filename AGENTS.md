@@ -85,7 +85,8 @@ Follow the root
 [contribution workflow](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#repository-contribution-workflow),
 [shared rules](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#shared-rules),
 and [GitHub and network operations](https://github.com/mrturo-pf/pf-base/blob/main/AGENTS.md#github-and-network-operations).
-Required checks: `Documentation language` and `Postman assets validation`. The
+Required checks: `Documentation language`, `Postman assets validation`, and
+`docs-links / Documentation links`. The
 `validate.yml` workflow runs `Postman assets validation` on every pull request, without
 a path filter, because a required check that does not run blocks the merge. A merge to
 `main` that changes the collection, an environment, or `sync-postman.yml` triggers
