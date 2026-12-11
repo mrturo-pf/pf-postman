@@ -50,11 +50,13 @@ Required repository secrets:
 
 ## Contribution workflow
 
-Commit collection or environment changes directly to `main`. The `Postman assets
-validation` workflow runs on the push before synchronization, and the same push
-triggers synchronization to Postman. Pull requests may be used for discussion or
-external contributions, but they are not required for the normal release path.
-
+Work on a dedicated branch and submit every change through a pull request targeting
+`main`. `main` is protected: direct pushes are blocked, and the required checks
+(`Documentation language` and `Postman assets validation`) must pass before merge. The
+`validate.yml` workflow runs `Postman assets validation` on pull requests that touch
+the collection, environments, scripts, `README.md`, or the validation workflow. A merge
+to `main` that changes the collection, an environment, or `sync-postman.yml` triggers
+`sync-postman.yml`, which re-validates and then synchronizes to Postman.
 
 Before committing collection or environment changes:
 
