@@ -48,7 +48,13 @@ default because job IDs are not stable fixtures; pass `--include-job-status` onl
 when a valid job ID is prepared. Specific payroll period IDs are also excluded by
 default; pass `--include-payroll-period` only with a valid fixture ID. Specific
 template IDs are also excluded by default; pass `--include-template` only with a
-valid fixture ID. It never changes the committed collection.
+valid fixture ID. It also selects the Health request per target from the environment's
+`pf-svc-gateway-url`: for a non-loopback gateway (GCP) it excludes
+`pf-svc-reference / Health` and `pf-svc-income / Health` (the gateway does not publish
+backend health) and keeps `pf-svc-gateway-proxy / Health`; for a loopback URL (LOCAL) it
+keeps the two backend Health requests and excludes `pf-svc-gateway-proxy / Health` (no
+local proxy). Excluded Health requests are printed before the selected-request count.
+It never changes the committed collection.
 
 Install Newman and run locally with a materialized environment:
 

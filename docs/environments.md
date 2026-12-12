@@ -6,8 +6,11 @@ Postman environments, local authentication bootstrap, and one-time synchronizati
 
 Both environments share the URL variables and the verified Identity Platform JWT
 variable `pf-svc-user-token`. Reference, income, and user business requests send
-`Authorization: Bearer {{pf-svc-user-token}}`; health requests through the gateway use
-the same JWT because backend health is protected. Whichever environment is active in
+`Authorization: Bearer {{pf-svc-user-token}}`. The API Gateway does not publish backend
+health (`/reference/health` and `/income/health` return `404` there); only the proxy
+liveness `GET {{pf-svc-gateway-url}}/health` is public and keyless (no JWT, no API key).
+The `pf-svc-reference / Health` and `pf-svc-income / Health` requests are therefore valid
+only against LOCAL direct services. Whichever environment is active in
 the Postman UI overrides the collection's harmless defaults, so switching target just
 means picking a different environment from the dropdown -- no request needs editing.
 The token is bootstrapped locally through the collection's `Authentication` folder:

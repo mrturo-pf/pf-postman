@@ -24,6 +24,10 @@
           "  }",
           "}",
           "",
+          "// Public keyless gateway liveness (GET {pf-svc-gateway-url}/health) needs no JWT: do not require, refresh, or skip on a missing token.",
+          "const gatewayUrl = (pm.variables.get(\"pf-svc-gateway-url\") || \"\").replace(/\\/+$/, \"\");",
+          "if (gatewayUrl && pm.request.method === \"GET\" && pm.variables.replaceIn(pm.request.url.toString()) === gatewayUrl + \"/health\") { return; }",
+          "",
           "const bootstrapRequests = [\"Exchange Google OAuth credential\", \"Refresh Identity Platform token\"];",
           "if (bootstrapRequests.includes(pm.info.requestName)) { return; }",
           "",
@@ -203,7 +207,7 @@
           "    pm.expect(health.status).to.equal(\"ok\");",
           "  });",
           "  pm.test(\"Health identifies a PF service\", function () {",
-          "    pm.expect([\"pf-svc-reference\", \"pf-svc-income\"]).to.include(health.service);",
+          "    pm.expect([\"pf-svc-gateway-proxy\", \"pf-svc-reference\", \"pf-svc-income\"]).to.include(health.service);",
           "  });",
           "}"
         ]
@@ -1115,6 +1119,50 @@
         }
       ],
       "description": "Apps Script Web App -- see modules/pf-sheets/docs/api.md. pf-db has no HTTP API (DDL/migrations only), so it has no folder here."
+    },
+    {
+      "name": "pf-svc-gateway-proxy",
+      "item": [
+        {
+          "name": "Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Gateway health is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Gateway health is a JSON object\", function () {",
+                  "  pm.expect(pm.response.json()).to.be.an(\"object\");",
+                  "});",
+                  "pm.test(\"Gateway health identifies the proxy\", function () {",
+                  "  const health = pm.response.json();",
+                  "  pm.expect(health.status).to.equal(\"ok\");",
+                  "  pm.expect(health.service).to.equal(\"pf-svc-gateway-proxy\");",
+                  "});",
+                  "pm.test(\"Gateway health response time is bounded\", function () {",
+                  "  pm.expect(pm.response.responseTime).to.be.below(30000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{pf-svc-gateway-url}}/health",
+              "host": [
+                "{{pf-svc-gateway-url}}/health"
+              ]
+            },
+            "description": "Public keyless proxy liveness through the API Gateway; no JWT or API key is sent. GCP/gateway only: the gateway does not publish backend health (/reference/health and /income/health return 404), and no proxy normally runs locally. The read-only smoke includes it only for non-loopback gateway targets."
+          },
+          "response": []
+        }
+      ]
     },
     {
       "name": "pf-svc-income",
