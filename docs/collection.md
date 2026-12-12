@@ -24,6 +24,13 @@ folders, nested folders, subfolders, and requests must be sorted alphabetically 
 its containing `item` array before committing so the JSON remains easy to review
 and diffs do not depend on insertion history.
 
+## Health requests
+
+`pf-svc-reference / Health` and `pf-svc-income / Health` target direct service health and
+work only in LOCAL. `pf-svc-gateway-proxy / Health` (`GET {{pf-svc-gateway-url}}/health`)
+is the public keyless proxy liveness and is GCP/gateway-only. The collection pre-request
+script lets it run without a token; the read-only smoke picks the right set per target.
+
 ## Request selection policy
 
 The committed Postman collection is an **operational contract catalog**, not a
