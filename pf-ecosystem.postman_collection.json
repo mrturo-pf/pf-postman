@@ -30,6 +30,8 @@
           "",
           "const bootstrapRequests = [\"Exchange Google OAuth credential\", \"Refresh Identity Platform token\"];",
           "if (bootstrapRequests.includes(pm.info.requestName)) { return; }",
+          "// Workload-only request: it carries its own workload token, never the user JWT.",
+          "if (pm.info.requestName === \"Send daily cloud cost report\") { return; }",
           "",
           "const token = pm.environment.get(\"pf-svc-user-token\");",
           "const refreshToken = pm.environment.get(\"pf-svc-user-refresh-token\");",
@@ -363,6 +365,37 @@
               }
             }
           ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "pf-ops-billing",
+      "item": [
+        {
+          "name": "Send daily cloud cost report",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{pf-ops-billing-workload-token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{pf-svc-gateway-url}}/billing/reports/daily",
+              "host": [
+                "{{pf-svc-gateway-url}}"
+              ],
+              "path": [
+                "billing",
+                "reports",
+                "daily"
+              ]
+            },
+            "description": "Workload-only (scope billing.report), GCP/gateway only. Normally called once a day by gcp-scheduler-runner. It sends the cost report email to the owner and is rate limited (minimum interval between runs), so run it only on purpose. A user JWT is rejected with 403: set pf-ops-billing-workload-token to a Google identity token of an approved workload principal, never committed. Body and query string must be empty. Excluded from the read-only smoke because it is a POST. Errors are documented in the pf-ops-billing docs/api.md."
+          },
           "response": []
         }
       ]
