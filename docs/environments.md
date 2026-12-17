@@ -61,6 +61,9 @@ paste their contents into chat or workflow inputs.
 | `pf-local-user-id` (synthetic local user, non-secret) | `1` | absent |
 | `pf-svc-user-token` in the committed file | always `""` | always `""` |
 | Real token comes from | a local Identity Platform test login | a local Identity Platform test login |
+| `pf-ops-billing-workload-token` in the committed file | always `""` | always `""` |
+
+`pf-ops-billing-workload-token` is used only by `pf-ops-billing / Send daily cloud cost report` (GCP only): a Google identity token of an approved workload principal, which the request sends instead of the user JWT. Leave it empty in git.
 
 **Why the token field is always empty in git:** a Postman `"type": "secret"` variable
 only masks the value in the UI; the raw value is still plain text in an exported JSON

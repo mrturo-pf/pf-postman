@@ -31,6 +31,14 @@ work only in LOCAL. `pf-svc-gateway-proxy / Health` (`GET {{pf-svc-gateway-url}}
 is the public keyless proxy liveness and is GCP/gateway-only. The collection pre-request
 script lets it run without a token; the read-only smoke picks the right set per target.
 
+## Workload-only requests
+
+`pf-ops-billing / Send daily cloud cost report` (`POST {{pf-svc-gateway-url}}/billing/reports/daily`)
+is GCP/gateway-only and workload-only: it sends `{{pf-ops-billing-workload-token}}` and the
+pre-request script skips the user-token refresh for it. It sends a real email and is rate
+limited, so it is a POST that the read-only smoke never runs. Its error responses live in
+the `pf-ops-billing` `docs/api.md`, not in this collection.
+
 ## Request selection policy
 
 The committed Postman collection is an **operational contract catalog**, not a
